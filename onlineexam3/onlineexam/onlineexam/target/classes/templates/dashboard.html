@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1017;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            height: 64px;
+            background: rgba(22,24,35,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            gap: 0;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+        .nav-logo .logo-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-logo .logo-sub {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: -2px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-spacer { flex: 1; }
+
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(67,97,238,0.15);
+            border: 1px solid rgba(67,97,238,0.3);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #818cf8;
+        }
+        .nav-badge .dot { width: 6px; height: 6px; background: #4ade80; border-radius: 50%; }
+
+        /* Main layout */
+        .layout {
+            display: flex;
+            padding-top: 64px;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: rgba(22,24,35,0.95);
+            border-right: 1px solid rgba(255,255,255,0.07);
+            position: fixed;
+            top: 64px; left: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+        }
+        .sidebar-section {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.3);
+            padding: 0 12px;
+            margin-bottom: 8px;
+            margin-top: 20px;
+        }
+        .sidebar-section:first-child { margin-top: 0; }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .sidebar-item:hover {
+            background: rgba(255,255,255,0.06);
+            color: white;
+        }
+        .sidebar-item.active {
+            background: rgba(67,97,238,0.15);
+            color: #818cf8;
+        }
+        .sidebar-item .icon { font-size: 1.1rem; }
+
+        /* Main content */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+        .page-header .greeting {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        .page-header h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+        }
+        .page-header .sub {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 4px;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .stat-icon.blue { background: rgba(67,97,238,0.18); }
+        .stat-icon.pink { background: rgba(247,37,133,0.18); }
+        .stat-icon.green { background: rgba(74,222,128,0.18); }
+        .stat-num { font-size: 1.5rem; font-weight: 800; color: white; }
+        .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+        /* Exams section */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+        }
+        .section-badge {
+            background: rgba(67,97,238,0.15);
+            border: 1px solid rgba(67,97,238,0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #818cf8;
+        }
+
+        .exams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .exam-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .exam-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4361ee, #f72585);
+            border-radius: 20px 20px 0 0;
+        }
+        .exam-card:hover {
+            border-color: rgba(67,97,238,0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        .exam-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #4361ee18, #7209b718);
+            border: 1px solid rgba(67,97,238,0.25);
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+        .exam-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+        }
+        .exam-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .exam-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.55);
+        }
+        .btn-start {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px rgba(67,97,238,0.35);
+        }
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(67,97,238,0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.35);
+        }
+        .empty-state .emj { font-size: 3rem; margin-bottom: 12px; }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="nav-logo" href="/dashboard">
+            <div class="logo-icon">🎓</div>
+            <div>
+                <div class="logo-text">Naren-CKS</div>
+                <div class="logo-sub">Student Portal</div>
+            </div>
+        </a>
+        <div class="nav-spacer"></div>
+        <div class="nav-badge">
+            <span class="dot"></span>
+            Live Session
+        </div>
+    </nav>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-section">Navigation</div>
+            <a class="sidebar-item active" href="/dashboard">
+                <span class="icon">📋</span> Dashboard
+            </a>
+            <a class="sidebar-item" href="/dashboard">
+                <span class="icon">📚</span> My Exams
+            </a>
+            <div class="sidebar-section">Account</div>
+            <a class="sidebar-item" href="/student/profile">
+                <span class="icon">👤</span> My Profile
+            </a>
+            <a class="sidebar-item" href="/logout">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="page-header">
+                <div class="greeting">Welcome back 👋</div>
+                <h2 th:text="'Hello, ' + ${studentName ?: (session.student?.name ?: 'Student')} + '!'">Hello, Student!</h2>
+                <p class="sub">Here are the exams available for you today</p>
+            </div>
+
+            <!-- Already-attempted warning toast -->
+            <div th:if="${alreadyAttempted}" style="
+                background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.3);
+                border-radius:14px; padding:14px 20px; margin-bottom:22px;
+                display:flex; align-items:center; gap:12px;
+                animation: slideIn 0.4s ease;
+            ">
+                <span style="font-size:1.4rem;">⚠️</span>
+                <div>
+                    <div style="font-size:0.9rem;font-weight:700;color:#fbbf24;">Exam Already Taken</div>
+                    <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);">You have already completed <strong style="color:#fbbf24;" th:text="${attemptedExamTitle}">this exam</strong>. Each exam can only be taken once.</div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📝</div>
+                    <div>
+                        <div class="stat-num">Available</div>
+                        <div class="stat-label">Exams below</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon pink">⏱️</div>
+                    <div>
+                        <div class="stat-num">Timed</div>
+                        <div class="stat-label">All exams are timed</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div>
+                        <div class="stat-num">Instant</div>
+                        <div class="stat-label">Results after submission</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam list -->
+            <div class="section-header">
+                <div class="section-title">📚 All Exams</div>
+            </div>
+
+            <div class="exams-grid">
+                <div th:each="exam : ${exams}" class="exam-card">
+                    <div class="exam-icon">📄</div>
+                    <div class="exam-title" th:text="${exam.title}">Exam Title</div>
+                    <div class="exam-meta">
+                        <span class="exam-chip">⏱ <span th:text="${exam.duration}"></span> min</span>
+                        <span class="exam-chip">📝 MCQ</span>
+                    </div>
+                    <!-- Show disabled badge if already attempted, else Start button -->
+                    <div th:if="${attemptedExamIds != null and attemptedExamIds.contains(exam.id)}">
+                        <span style="
+                            display:inline-flex; align-items:center; gap:7px;
+                            padding:10px 20px;
+                            background:rgba(74,222,128,0.1);
+                            border:1px solid rgba(74,222,128,0.25);
+                            border-radius:10px;
+                            color:#4ade80; font-size:0.85rem; font-weight:700;
+                        ">✅ Completed</span>
+                    </div>
+                    <a th:unless="${attemptedExamIds != null and attemptedExamIds.contains(exam.id)}" th:href="@{/exam/{id}(id=${exam.id})}" class="btn-start">
+                        Start Exam →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Empty state (shown when no exams) -->
+            <div th:if="${#lists.isEmpty(exams)}" class="empty-state">
+                <div class="emj">📭</div>
+                <p>No exams available yet. Check back soon!</p>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

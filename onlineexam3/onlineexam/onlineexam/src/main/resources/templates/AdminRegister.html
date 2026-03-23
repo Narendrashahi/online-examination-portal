@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Register | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #060810;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(114,9,183,0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(114,9,183,0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .orb-1 { width: 400px; height: 400px; background: #7209b7; top: -100px; right: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #f72585; bottom: -50px; left: -50px; }
+
+        .register-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .brand-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 32px rgba(114,9,183,0.4);
+        }
+        .brand-name {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .brand-role {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 4px;
+        }
+
+        .register-card {
+            background: rgba(255,255,255,0.038);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 4px;
+        }
+        .card-sub {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.93rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input::placeholder { color: rgba(255,255,255,0.2); }
+        .form-group input:focus {
+            border-color: #7209b7;
+            background: rgba(114,9,183,0.07);
+            box-shadow: 0 0 0 3px rgba(114,9,183,0.18);
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(114,9,183,0.4);
+            margin-top: 6px;
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(114,9,183,0.55);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.78rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .login-link a {
+            color: #c77dff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-link a:hover { color: #f72585; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.3);
+            text-decoration: none;
+        }
+        .back-link:hover { color: rgba(255,255,255,0.6); }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="register-wrap">
+        <div class="brand-header">
+            <div class="brand-icon">⚙️</div>
+            <div class="brand-name">Naren-CKS</div>
+            <div class="brand-role">Admin Registration</div>
+        </div>
+
+        <div class="register-card">
+            <div class="card-title">Create Admin Account</div>
+            <div class="card-sub">Register to manage exams and students</div>
+
+            <form action="/AdminRegister" method="post">
+
+                <!-- Error Alert -->
+                <div th:if="${error}" style="
+                    background: rgba(247,37,133,0.1);
+                    border: 1px solid rgba(247,37,133,0.3);
+                    border-radius: 12px;
+                    padding: 14px 18px;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 10px;
+                ">
+                    <span style="font-size:1.1rem;flex-shrink:0;">⚠️</span>
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:700;color:#f472b6;margin-bottom:2px;">Registration Error</div>
+                        <div style="font-size:0.82rem;color:rgba(255,255,255,0.6);" th:text="${error}"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="Admin Name" required th:value="${formName}">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="admin@example.com" required th:value="${formEmail}">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Create a strong password (min. 6 chars)" required>
+                </div>
+                <button type="submit" class="btn-register">Create Admin Account →</button>
+            </form>
+
+            <div class="divider">or</div>
+            <div class="login-link">
+                Already have an account? <a href="/AdminLogin">Sign in</a>
+            </div>
+        </div>
+        <a href="/" class="back-link">← Back to home</a>
+    </div>
+</body>
+</html>

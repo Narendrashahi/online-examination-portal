@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .brand-top {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 28px;
+            animation: fadeDown 0.5s ease;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 28px;
+            padding: 48px 52px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeUp 0.6s ease;
+        }
+
+        .trophy {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            animation: bounceIn 0.7s ease 0.2s both;
+        }
+        @keyframes bounceIn {
+            0%   { transform: scale(0.3); opacity: 0; }
+            60%  { transform: scale(1.15); opacity: 1; }
+            80%  { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        .result-title {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 24px;
+        }
+
+        /* Circular score ring */
+        .score-ring-wrap {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 16px;
+        }
+        .score-ring-svg {
+            transform: rotate(-90deg);
+            width: 180px;
+            height: 180px;
+        }
+        .score-ring-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.08);
+            stroke-width: 12;
+        }
+        .score-ring-fill {
+            fill: none;
+            stroke: url(#ringGrad);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+        .score-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .score-number {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, #c0c8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        .score-label {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .score-fraction {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 16px;
+        }
+        .score-fraction strong {
+            color: white;
+            font-weight: 700;
+        }
+
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 32px;
+        }
+        .grade-excellent { background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.35); color: #4ade80; }
+        .grade-good      { background: rgba(67,97,238,0.15); border: 1px solid rgba(67,97,238,0.35); color: #818cf8; }
+        .grade-average   { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.35); color: #fbbf24; }
+        .grade-poor      { background: rgba(247,37,133,0.15); border: 1px solid rgba(247,37,133,0.35); color: #f472b6; }
+
+        .divider {
+            width: 48px;
+            height: 2px;
+            background: linear-gradient(90deg, #4361ee, #f72585);
+            border-radius: 2px;
+            margin: 0 auto 28px;
+        }
+
+        .result-message {
+            font-size: 0.92rem;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(67,97,238,0.4);
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(67,97,238,0.55);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-top">✦ Naren-CKS ✦</div>
+
+    <div class="result-card">
+        <div class="trophy" id="trophyIcon">🏆</div>
+        <div class="result-title">Exam Completed</div>
+
+        <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 180 180">
+                <defs>
+                    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#4361ee"/>
+                        <stop offset="100%" stop-color="#f72585"/>
+                    </linearGradient>
+                </defs>
+                <circle class="score-ring-bg" cx="90" cy="90" r="70"/>
+                <circle class="score-ring-fill" cx="90" cy="90" r="70" id="ringFill"/>
+            </svg>
+            <div class="score-center">
+                <div class="score-number" id="pctDisplay">0%</div>
+                <div class="score-label">Score</div>
+            </div>
+        </div>
+
+        <div class="score-fraction">
+            You got <strong><span th:text="${score}">0</span> / <span th:text="${totalQuestions}">0</span></strong> correct
+        </div>
+
+        <div class="grade-badge grade-good" id="gradeBadge">⭐ Great Job!</div>
+
+        <div class="divider"></div>
+
+        <p class="result-message">
+            You have successfully completed the exam.<br>
+            Your answers have been recorded and saved.
+        </p>
+
+        <a th:href="@{/dashboard}" class="btn-back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <script th:inline="javascript">
+        const percentage = /*[[${percentage}]]*/ 0;
+        const circumference = 2 * Math.PI * 70;
+        const pct = Math.min(Math.max(percentage, 0), 100) / 100;
+
+        document.getElementById('pctDisplay').textContent = percentage + '%';
+
+        setTimeout(() => {
+            document.getElementById('ringFill').style.strokeDashoffset = circumference * (1 - pct);
+        }, 300);
+
+        const badge = document.getElementById('gradeBadge');
+        const icon  = document.getElementById('trophyIcon');
+        if (percentage >= 80) {
+            badge.className = 'grade-badge grade-excellent';
+            badge.textContent = '🌟 Excellent!';
+            icon.textContent = '🏆';
+        } else if (percentage >= 60) {
+            badge.className = 'grade-badge grade-good';
+            badge.textContent = '⭐ Good Job!';
+            icon.textContent = '😊';
+        } else if (percentage >= 40) {
+            badge.className = 'grade-badge grade-average';
+            badge.textContent = '📘 Keep Practicing';
+            icon.textContent = '📝';
+        } else {
+            badge.className = 'grade-badge grade-poor';
+            badge.textContent = '💪 Try Again!';
+            icon.textContent = '😅';
+        }
+    </script>
+</body>
+</html>

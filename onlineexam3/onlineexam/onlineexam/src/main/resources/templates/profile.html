@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1017;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ── Top Navbar (identical to dashboard) ── */
+        .navbar {
+            height: 64px;
+            background: rgba(22,24,35,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+        .nav-logo .logo-text {
+            font-size: 1.2rem; font-weight: 800;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .nav-logo .logo-sub { font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-top: -2px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-spacer { flex: 1; }
+        .nav-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(67,97,238,0.15); border: 1px solid rgba(67,97,238,0.3);
+            border-radius: 20px; padding: 6px 14px;
+            font-size: 0.8rem; font-weight: 600; color: #818cf8;
+        }
+        .nav-badge .dot { width: 6px; height: 6px; background: #4ade80; border-radius: 50%; }
+
+        /* ── Layout ── */
+        .layout { display: flex; padding-top: 64px; min-height: 100vh; }
+
+        /* ── Sidebar (identical to dashboard) ── */
+        .sidebar {
+            width: 240px;
+            background: rgba(22,24,35,0.95);
+            border-right: 1px solid rgba(255,255,255,0.07);
+            position: fixed;
+            top: 64px; left: 0; bottom: 0;
+            display: flex; flex-direction: column;
+            padding: 24px 16px;
+        }
+        .sidebar-section {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.5px; color: rgba(255,255,255,0.3);
+            padding: 0 12px; margin-bottom: 8px; margin-top: 20px;
+        }
+        .sidebar-section:first-child { margin-top: 0; }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 10px;
+            color: rgba(255,255,255,0.55); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500; transition: all 0.2s; cursor: pointer;
+        }
+        .sidebar-item:hover { background: rgba(255,255,255,0.06); color: white; }
+        .sidebar-item.active { background: rgba(67,97,238,0.15); color: #818cf8; }
+        .sidebar-item .icon { font-size: 1.1rem; }
+
+        /* ── Main content ── */
+        .main { margin-left: 240px; flex: 1; padding: 32px; }
+
+        .page-header { margin-bottom: 28px; }
+        .page-header .greeting { font-size: 0.85rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .page-header h2 { font-size: 1.8rem; font-weight: 800; color: white; }
+        .page-header .sub { font-size: 0.9rem; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+        /* ── Alert flash messages ── */
+        .alert {
+            padding: 14px 18px; border-radius: 12px; font-size: 0.88rem; font-weight: 500;
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 24px; animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+        .alert-success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: #4ade80; }
+        .alert-error   { background: rgba(247,37,133,0.1); border: 1px solid rgba(247,37,133,0.25); color: #f472b6; }
+
+        /* ── Card shared style ── */
+        .card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+        }
+
+        /* ── Profile layout ── */
+        .profile-grid { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+
+        /* Left: info card */
+        .info-card { padding: 28px 22px; text-align: center; }
+        .avatar {
+            width: 84px; height: 84px; border-radius: 50%;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 800; color: white;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 32px rgba(67,97,238,0.4);
+        }
+        .s-name { font-size: 1.05rem; font-weight: 700; color: white; margin-bottom: 3px; }
+        .s-email { font-size: 0.8rem; color: rgba(255,255,255,0.38); word-break: break-all; }
+        .info-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 18px 0; }
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+        .info-lbl { font-size: 0.74rem; color: rgba(255,255,255,0.32); }
+        .info-val { font-size: 0.8rem; color: rgba(255,255,255,0.7); font-weight: 500; }
+        .id-badge {
+            background: rgba(67,97,238,0.15); border: 1px solid rgba(67,97,238,0.3);
+            border-radius: 100px; padding: 2px 10px; color: #818cf8; font-size: 0.76rem; font-weight: 600;
+        }
+        .status-dot { color: #4ade80; }
+
+        /* Right: edit card */
+        .edit-card { padding: 28px 30px; }
+        .form-section-title {
+            font-size: 0.95rem; font-weight: 700; color: white;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+        }
+        .form-sep { height: 1px; background: rgba(255,255,255,0.07); margin: 24px 0; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.4); margin-bottom: 7px; }
+        .input-wrap { position: relative; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%; padding: 12px 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 10px; color: white;
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            outline: none; transition: all 0.2s;
+        }
+        input:focus { border-color: #4361ee; background: rgba(67,97,238,0.07); box-shadow: 0 0 0 3px rgba(67,97,238,0.15); }
+        input[readonly] { opacity: 0.4; cursor: not-allowed; }
+        input[readonly]:focus { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); box-shadow: none; }
+        .hint { font-size: 0.73rem; color: rgba(255,255,255,0.28); margin-top: 5px; }
+
+        .toggle-pw {
+            position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer;
+            font-size: 1rem; transition: color 0.2s; padding: 0;
+        }
+        .toggle-pw:hover { color: rgba(255,255,255,0.7); }
+
+        .btn-save {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 26px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border: none; border-radius: 10px;
+            color: white; font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 700;
+            cursor: pointer; transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(67,97,238,0.35);
+        }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,97,238,0.5); }
+        .btn-save:active { transform: none; }
+
+        @media (max-width: 1100px) { .profile-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 900px) { .sidebar { display: none; } .main { margin-left: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar (identical to dashboard) -->
+    <nav class="navbar">
+        <a class="nav-logo" href="/dashboard">
+            <div class="logo-icon">🎓</div>
+            <div>
+                <div class="logo-text">Naren-CKS</div>
+                <div class="logo-sub">Student Portal</div>
+            </div>
+        </a>
+        <div class="nav-spacer"></div>
+        <div class="nav-badge">
+            <span class="dot"></span>
+            <span th:text="${student.name}">Student</span>
+        </div>
+    </nav>
+
+    <div class="layout">
+
+        <!-- Sidebar (identical to dashboard) -->
+        <nav class="sidebar">
+            <div class="sidebar-section">Navigation</div>
+            <a class="sidebar-item" href="/dashboard">
+                <span class="icon">📋</span> Dashboard
+            </a>
+            <a class="sidebar-item" href="/dashboard">
+                <span class="icon">📚</span> My Exams
+            </a>
+            <div class="sidebar-section">Account</div>
+            <a class="sidebar-item active" href="/student/profile">
+                <span class="icon">👤</span> My Profile
+            </a>
+            <a class="sidebar-item" href="/logout">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <div class="page-header">
+                <div class="greeting">Account Settings</div>
+                <h2 th:text="'Hello, ' + ${student.name} + ' 👋'">Hello, Student 👋</h2>
+                <p class="sub">Manage your personal information and password</p>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success">
+                ✅ <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                ⚠️ <span th:text="${error}"></span>
+            </div>
+
+            <div class="profile-grid">
+
+                <!-- Left: Profile Info Card -->
+                <div class="card info-card">
+                    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(student.name, 0, 1))}">A</div>
+                    <div class="s-name" th:text="${student.name}">Student Name</div>
+                    <div class="s-email" th:text="${student.email}">student@email.com</div>
+
+                    <div class="info-divider"></div>
+
+                    <div class="info-row">
+                        <span class="info-lbl">Student ID</span>
+                        <span class="id-badge" th:text="'#' + ${student.id}">#1</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-lbl">Role</span>
+                        <span class="info-val">Student</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-lbl">Status</span>
+                        <span class="info-val status-dot">● Active</span>
+                    </div>
+                </div>
+
+                <!-- Right: Edit Form Card -->
+                <div class="card edit-card">
+                    <form th:action="@{/student/profile}" method="post">
+
+                        <!-- Personal Information -->
+                        <div class="form-section-title">📝 Personal Information</div>
+
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name"
+                                   th:value="${student.name}" placeholder="Your full name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" th:value="${student.email}" readonly>
+                            <p class="hint">Email cannot be changed. Contact support if needed.</p>
+                        </div>
+
+                        <div class="form-sep"></div>
+
+                        <!-- Change Password -->
+                        <div class="form-section-title">🔒 Change Password</div>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.3);margin:-12px 0 18px;">
+                            Leave blank to keep your current password.
+                        </p>
+
+                        <div class="form-group">
+                            <label for="currentPassword">Current Password</label>
+                            <div class="input-wrap">
+                                <input type="password" id="currentPassword" name="currentPassword"
+                                       placeholder="Enter current password">
+                                <button type="button" class="toggle-pw" onclick="togglePw('currentPassword',this)">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <div class="input-wrap">
+                                <input type="password" id="newPassword" name="newPassword"
+                                       placeholder="Minimum 6 characters">
+                                <button type="button" class="toggle-pw" onclick="togglePw('newPassword',this)">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <div class="input-wrap">
+                                <input type="password" id="confirmPassword" name="confirmPassword"
+                                       placeholder="Repeat new password">
+                                <button type="button" class="toggle-pw" onclick="togglePw('confirmPassword',this)">👁</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-save">💾 Save Changes</button>
+
+                    </form>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function togglePw(id, btn) {
+            const inp = document.getElementById(id);
+            if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+            else                          { inp.type = 'password'; btn.textContent = '👁'; }
+        }
+    </script>
+</body>
+</html>

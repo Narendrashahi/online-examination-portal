@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students | Naren-CKS Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #080a12; color: #e2e8f0; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 240px; background: #0d1117; border-right: 1px solid rgba(255,255,255,0.07); position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .sidebar-badge { font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 6px; }
+        .sidebar-name { font-size: 1.4rem; font-weight: 900; background: linear-gradient(135deg, #4361ee, #f72585); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .sidebar-role { font-size: 0.72rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+        .sidebar-nav { flex: 1; padding: 20px 12px; overflow-y: auto; }
+        .nav-section { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.25); padding: 0 10px; margin-bottom: 8px; margin-top: 18px; }
+        .nav-section:first-child { margin-top: 0; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.87rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+        .nav-item.active { background: rgba(67,97,238,0.15); color: #818cf8; font-weight: 600; }
+        .nav-icon { font-size: 1rem; }
+        .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+
+        /* Main */
+        .main { margin-left: 240px; padding: 36px 32px; }
+        .page-header { margin-bottom: 28px; }
+        .page-header .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+        .page-header h1 { font-size: 1.7rem; font-weight: 800; color: white; }
+        .page-header .sub { font-size: 0.88rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+        /* Stats */
+        .stat-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+        .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 14px; min-width: 160px; }
+        .stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .stat-icon.blue { background: rgba(67,97,238,0.18); }
+        .stat-num { font-size: 1.4rem; font-weight: 800; color: white; }
+        .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+        /* Search */
+        .search-bar { margin-bottom: 20px; }
+        .search-bar input { width: 100%; max-width: 360px; padding: 11px 16px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; transition: all 0.2s; }
+        .search-bar input::placeholder { color: rgba(255,255,255,0.25); }
+        .search-bar input:focus { border-color: #4361ee; background: rgba(67,97,238,0.07); box-shadow: 0 0 0 3px rgba(67,97,238,0.15); }
+
+        /* Table */
+        .table-wrap { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { padding: 14px 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+        tbody tr { border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+        tbody td { padding: 16px 20px; font-size: 0.88rem; color: rgba(255,255,255,0.75); vertical-align: middle; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #4361ee, #7209b7); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; color: white; flex-shrink: 0; }
+        .student-info { display: flex; align-items: center; gap: 12px; }
+        .student-name { font-weight: 600; color: white; }
+        .student-email { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-top: 1px; }
+        .id-badge { display: inline-flex; align-items: center; background: rgba(67,97,238,0.1); border: 1px solid rgba(67,97,238,0.2); border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; color: #818cf8; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255,255,255,0.3); }
+        .empty-state .emj { font-size: 2.5rem; margin-bottom: 10px; }
+
+        @media (max-width: 900px) { .sidebar { display:none; } .main { margin-left:0; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-badge">Admin Panel</div>
+            <div class="sidebar-name">Naren-CKS</div>
+            <div class="sidebar-role">Exam Management System</div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a class="nav-item" href="/admin/admin-dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+            <a class="nav-item" href="/admin/createExam"><span class="nav-icon">➕</span> Create Exam</a>
+            <div class="nav-section">Manage</div>
+            <a class="nav-item active" href="/admin/students"><span class="nav-icon">👥</span> Students</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="nav-item" href="/AdminLogout"><span class="nav-icon">🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <div class="page-header">
+            <div class="label">Manage</div>
+            <h1>Registered Students</h1>
+            <p class="sub">All students who have registered on the platform</p>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat-card">
+                <div class="stat-icon blue">👥</div>
+                <div>
+                    <div class="stat-num" th:text="${#lists.size(students)}">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="🔍  Search students by name or email..." oninput="filterTable()">
+        </div>
+
+        <div class="table-wrap">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Student ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${students}">
+                        <td>
+                            <div class="student-info">
+                                <div class="avatar" th:text="${#strings.substring(s.name, 0, 1).toUpperCase()}">A</div>
+                                <div>
+                                    <div class="student-name" th:text="${s.name}">Name</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${s.email}">email@example.com</td>
+                        <td><span class="id-badge" th:text="'#' + ${s.id}">ID</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <div class="emj">👤</div>
+                                <p>No students have registered yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#studentTable tbody tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Created | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #080a12; color: #e2e8f0; min-height: 100vh; }
+        .sidebar { width: 240px; background: #0d1117; border-right: 1px solid rgba(255,255,255,0.07); position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; z-index: 100; }
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .sidebar-badge { font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 6px; }
+        .sidebar-name { font-size: 1.4rem; font-weight: 900; background: linear-gradient(135deg, #4361ee, #f72585); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .sidebar-role { font-size: 0.72rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+        .sidebar-nav { flex: 1; padding: 20px 12px; }
+        .nav-section { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.25); padding: 0 10px; margin-bottom: 8px; margin-top: 18px; }
+        .nav-section:first-child { margin-top: 0; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.87rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+        .nav-item.active { background: rgba(67,97,238,0.15); color: #818cf8; font-weight: 600; }
+        .nav-icon { font-size: 1rem; }
+        .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .main { margin-left: 240px; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .success-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 52px 48px; text-align: center; max-width: 480px; width: 100%; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes popIn { from { opacity:0; transform: scale(0.9) translateY(20px); } to { opacity:1; transform: scale(1) translateY(0); } }
+        .check-wrap { width: 80px; height: 80px; border-radius: 50%; background: rgba(67,97,238,0.15); border: 2px solid rgba(67,97,238,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 2.5rem; animation: bounceIn 0.6s 0.2s both; }
+        @keyframes bounceIn { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.15);opacity:1} 80%{transform:scale(0.93)} 100%{transform:scale(1)} }
+        .label { font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #818cf8; margin-bottom: 10px; }
+        .title { font-size: 1.6rem; font-weight: 800; color: white; margin-bottom: 10px; }
+        .sub { font-size: 0.88rem; color: rgba(255,255,255,0.45); line-height: 1.6; margin-bottom: 32px; }
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        .btn-primary { display: block; padding: 13px 20px; background: linear-gradient(135deg, #4361ee, #7209b7); border: none; border-radius: 10px; color: white; font-family: 'Inter', sans-serif; font-size: 0.93rem; font-weight: 600; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 16px rgba(67,97,238,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,97,238,0.45); }
+        .btn-secondary { display: block; padding: 12px 20px; background: transparent; color: rgba(255,255,255,0.5); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 0.93rem; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.06); color: white; }
+        @media (max-width: 900px) { .sidebar { display:none; } .main { margin-left:0; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-badge">Admin Panel</div>
+            <div class="sidebar-name">Naren-CKS</div>
+            <div class="sidebar-role">Exam Management System</div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a class="nav-item" href="/admin/admin-dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+            <a class="nav-item active" href="/admin/createExam"><span class="nav-icon">➕</span> Create Exam</a>
+            <div class="nav-section">Manage</div>
+            <a class="nav-item" href="/admin/students"><span class="nav-icon">👥</span> Students</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="nav-item" href="/AdminLogout"><span class="nav-icon">🚪</span> Logout</a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <div class="success-card">
+            <div class="check-wrap">📋</div>
+            <div class="label">Exam Created</div>
+            <div class="title">Exam is live!</div>
+            <p class="sub">Your new exam has been created. Head to the dashboard to add questions and manage it.</p>
+            <div class="btn-group">
+                <a href="/admin/admin-dashboard" class="btn-primary">📊 Go to Dashboard</a>
+                <a href="/admin/createExam" class="btn-secondary">➕ Create Another Exam</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1017;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            height: 60px;
+            background: rgba(22,24,35,0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            gap: 16px;
+        }
+        .nav-brand {
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-sep {
+            color: rgba(255,255,255,0.2);
+            font-size: 1.2rem;
+        }
+        .nav-exam-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+        }
+        .nav-spacer { flex: 1; }
+        .nav-progress-text {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.5);
+            font-weight: 500;
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+
+        /* Question sidebar */
+        .q-sidebar {
+            width: 220px;
+            background: rgba(22,24,35,0.95);
+            border-right: 1px solid rgba(255,255,255,0.07);
+            position: fixed;
+            top: 60px; left: 0; bottom: 0;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+        .q-sidebar h4 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+        .q-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .q-num {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.45);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .q-num:hover {
+            background: rgba(67,97,238,0.2);
+            border-color: #4361ee;
+            color: white;
+        }
+        .q-num.answered {
+            background: rgba(74,222,128,0.15);
+            border-color: rgba(74,222,128,0.4);
+            color: #4ade80;
+        }
+
+        /* Main area */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            padding: 32px;
+            max-width: calc(100% - 220px);
+        }
+
+        /* Progress bar */
+        .progress-bar-wrap {
+            background: rgba(255,255,255,0.07);
+            border-radius: 4px;
+            height: 4px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4361ee, #f72585);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Question card */
+        .question-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+        .question-card:hover {
+            border-color: rgba(67,97,238,0.25);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .q-number {
+            min-width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+        .q-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            line-height: 1.6;
+            padding-top: 6px;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.09);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        .option-label:hover {
+            background: rgba(67,97,238,0.1);
+            border-color: rgba(67,97,238,0.4);
+            color: white;
+        }
+        .option-label input[type="radio"] { display: none; }
+        .option-label input[type="radio"]:checked + .option-dot { background: #4361ee; }
+        .option-label:has(input:checked) {
+            background: rgba(67,97,238,0.15);
+            border-color: #4361ee;
+            color: white;
+        }
+        .option-dot {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .option-letter {
+            width: 24px; height: 24px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.5);
+            flex-shrink: 0;
+        }
+
+        /* Submit */
+        .submit-section {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            padding-top: 8px;
+        }
+        .submit-note {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.35);
+        }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #4ade80, #059669);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(74,222,128,0.25);
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(74,222,128,0.4);
+        }
+
+        @media (max-width: 900px) {
+            .q-sidebar { display: none; }
+            .main { margin-left: 0; max-width: 100%; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">Naren-CKS</div>
+        <span class="nav-sep">/</span>
+        <div class="nav-exam-title">Exam Questions</div>
+        <div class="nav-spacer"></div>
+        <div class="nav-progress-text">Answer all questions and submit</div>
+    </nav>
+
+    <div class="layout">
+        <!-- Questions sidebar -->
+        <aside class="q-sidebar">
+            <h4>Questions</h4>
+            <div class="q-grid" id="qGrid"></div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main">
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+
+            <form action="/submitExam" method="post" id="examForm">
+                <input type="hidden" name="studentId" th:value="${student.id}">
+                <input type="hidden" name="examId" th:value="${examId}">
+
+                <div th:each="q,stat : ${questions}" class="question-card" th:id="'qcard-' + ${stat.count}">
+                    <div class="q-header">
+                        <div class="q-number" th:text="${stat.count}">1</div>
+                        <div class="q-text" th:text="${q.questionText}">Question text here</div>
+                    </div>
+
+                    <div class="options-grid">
+                        <label class="option-label">
+                            <input type="radio" th:name="${q.id}" value="A" onchange="markAnswered(this)">
+                            <div class="option-dot"></div>
+                            <span class="option-letter">A</span>
+                            <span th:text="${q.optionA}">Option A</span>
+                        </label>
+                        <label class="option-label">
+                            <input type="radio" th:name="${q.id}" value="B" onchange="markAnswered(this)">
+                            <div class="option-dot"></div>
+                            <span class="option-letter">B</span>
+                            <span th:text="${q.optionB}">Option B</span>
+                        </label>
+                        <label class="option-label">
+                            <input type="radio" th:name="${q.id}" value="C" onchange="markAnswered(this)">
+                            <div class="option-dot"></div>
+                            <span class="option-letter">C</span>
+                            <span th:text="${q.optionC}">Option C</span>
+                        </label>
+                        <label class="option-label">
+                            <input type="radio" th:name="${q.id}" value="D" onchange="markAnswered(this)">
+                            <div class="option-dot"></div>
+                            <span class="option-letter">D</span>
+                            <span th:text="${q.optionD}">Option D</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <span class="submit-note">⚠️ You cannot change answers after submitting</span>
+                    <button type="submit" class="btn-submit">✅ Submit Exam</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // Build question grid in sidebar
+        const cards = document.querySelectorAll('.question-card');
+        const grid = document.getElementById('qGrid');
+        const bar = document.getElementById('progressBar');
+        const answeredSet = new Set();
+
+        cards.forEach((card, i) => {
+            const num = document.createElement('div');
+            num.className = 'q-num';
+            num.id = 'qn-' + (i+1);
+            num.textContent = i + 1;
+            num.onclick = () => card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            grid.appendChild(num);
+        });
+
+        function markAnswered(radio) {
+            // find question index from card
+            const card = radio.closest('.question-card');
+            const idx = card.id.split('-')[1];
+            answeredSet.add(idx);
+            document.getElementById('qn-' + idx).classList.add('answered');
+            bar.style.width = (answeredSet.size / cards.length * 100) + '%';
+        }
+    </script>
+</body>
+</html>

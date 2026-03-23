@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Question | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080a12;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #0d1117;
+            border-right: 1px solid rgba(255,255,255,0.07);
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .sidebar-badge { font-size: 0.62rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.28); margin-bottom: 6px; }
+        .sidebar-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #4361ee, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-role { font-size: 0.72rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+        .sidebar-nav { flex: 1; padding: 20px 12px; }
+        .nav-section { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.25); padding: 0 10px; margin-bottom: 8px; margin-top: 18px; }
+        .nav-section:first-child { margin-top: 0; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.87rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+        .nav-item.active { background: rgba(67,97,238,0.15); color: #818cf8; font-weight: 600; }
+        .nav-icon { font-size: 1rem; }
+        .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+
+        /* Main */
+        .main { margin-left: 240px; min-height: 100vh; }
+        .topbar {
+            height: 62px;
+            background: rgba(13,17,23,0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 12px;
+        }
+        .topbar-back { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.45); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+        .topbar-back:hover { color: white; }
+        .topbar-sep { color: rgba(255,255,255,0.2); }
+        .topbar-title { font-size: 0.95rem; font-weight: 700; color: white; }
+
+        .content {
+            padding: 40px 32px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .form-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 580px;
+        }
+        .form-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .form-card-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #f72585, #7209b7);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .form-card-title { font-size: 1.3rem; font-weight: 800; color: white; }
+        .form-card-sub { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.93rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder { color: rgba(255,255,255,0.2); }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #f72585;
+            background: rgba(247,37,133,0.06);
+            box-shadow: 0 0 0 3px rgba(247,37,133,0.15);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+        .form-group select option { background: #1a1d2e; }
+
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .section-divider {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.28);
+            margin: 24px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f72585, #7209b7);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(247,37,133,0.38);
+            margin-top: 12px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(247,37,133,0.52);
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; }
+            .options-row { grid-template-columns: 1fr; }
+            .content { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-badge">Admin Panel</div>
+            <div class="sidebar-name">Naren-CKS</div>
+            <div class="sidebar-role">Exam Management System</div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a class="nav-item" th:href="@{/admin/admin-dashboard}">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a class="nav-item active">
+                <span class="nav-icon">❓</span> Add Question
+            </a>
+            <div class="nav-section">Manage</div>
+            <a class="nav-item" href="/admin/students">
+                <span class="nav-icon">👥</span> Students
+            </a>
+            <a class="nav-item" href="/admin/createExam">
+                <span class="nav-icon">➕</span> Create Exam
+            </a>
+            <div class="nav-section">Account</div>
+            <a class="nav-item" href="/admin/profile">
+                <span class="nav-icon">👤</span> My Profile
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="nav-item" href="/AdminLogout">
+                <span class="nav-icon">🚪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <a class="topbar-back" href="/admin/admin-dashboard">← Dashboard</a>
+            <span class="topbar-sep">/</span>
+            <span class="topbar-title">Add Question — <span th:text="${examTitle}">Exam</span></span>
+        </div>
+
+        <div class="content">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon">❓</div>
+                    <div>
+                        <div class="form-card-title">Add Question</div>
+                        <div class="form-card-sub">Create a multiple-choice question for this exam</div>
+                    </div>
+                </div>
+
+                <form th:action="@{/admin/addQuestion}" method="post">
+                    <input type="hidden" name="examId" th:value="${examId}">
+
+                    <!-- Error Alert -->
+                    <div th:if="${error}" style="
+                        background:rgba(247,37,133,0.1); border:1px solid rgba(247,37,133,0.3);
+                        border-radius:12px; padding:13px 16px; margin-bottom:18px;
+                        display:flex; align-items:flex-start; gap:10px;
+                    ">
+                        <span style="font-size:1.1rem;flex-shrink:0;">⚠️</span>
+                        <div>
+                            <div style="font-size:0.84rem;font-weight:700;color:#f472b6;margin-bottom:2px;">Duplicate Question</div>
+                            <div style="font-size:0.8rem;color:rgba(255,255,255,0.55);" th:text="${error}"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="questionText">Question</label>
+                        <textarea id="questionText" name="questionText" placeholder="Type the question here..." required th:text="${formQuestion}"></textarea>
+                    </div>
+
+                    <div class="section-divider">Answer Options</div>
+
+                    <div class="options-row">
+                        <div class="form-group">
+                            <label>Option A</label>
+                            <input type="text" name="optionA" placeholder="Option A" required th:value="${formOptionA}">
+                        </div>
+                        <div class="form-group">
+                            <label>Option B</label>
+                            <input type="text" name="optionB" placeholder="Option B" required th:value="${formOptionB}">
+                        </div>
+                        <div class="form-group">
+                            <label>Option C</label>
+                            <input type="text" name="optionC" placeholder="Option C" required th:value="${formOptionC}">
+                        </div>
+                        <div class="form-group">
+                            <label>Option D</label>
+                            <input type="text" name="optionD" placeholder="Option D" required th:value="${formOptionD}">
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Correct Answer</div>
+
+                    <div class="form-group">
+                        <label>Correct Answer</label>
+                        <select name="correctAnswer" required>
+                            <option value="" disabled selected>Select correct option</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-submit">✅ Add Question</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

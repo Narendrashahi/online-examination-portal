@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registered Successfully | Naren-CKS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Google-style top bar */
+        .topbar {
+            background: white;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e8eaed;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .topbar-brand {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC04, #34A853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .topbar-links {
+            display: flex;
+            gap: 8px;
+        }
+        .topbar-links a {
+            font-size: 0.85rem;
+            color: #5f6368;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            transition: background 0.15s;
+        }
+        .topbar-links a:hover { background: #f1f3f4; }
+
+        /* Main centered area */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .success-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.09), 0 1px 3px rgba(0,0,0,0.06);
+            padding: 56px 48px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.88) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .check-wrap {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: #fce8e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            animation: bounceIn 0.6s 0.2s both;
+        }
+        @keyframes bounceIn {
+            0%   { transform: scale(0); opacity: 0; }
+            60%  { transform: scale(1.15); opacity: 1; }
+            80%  { transform: scale(0.93); }
+            100% { transform: scale(1); }
+        }
+        .check-icon {
+            font-size: 2.8rem;
+            animation: checkPop 0.4s 0.6s both;
+        }
+        @keyframes checkPop {
+            from { transform: scale(0) rotate(-20deg); opacity: 0; }
+            to   { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .success-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #EA4335;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .success-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 12px;
+            line-height: 1.25;
+        }
+        .success-sub {
+            font-size: 0.95rem;
+            color: #5f6368;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+        .success-sub strong {
+            color: #202124;
+            font-weight: 500;
+        }
+
+        /* Admin privilege badge */
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #fce8e6, #fff8e1);
+            border: 1.5px solid #f5c6cb;
+            border-radius: 100px;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 32px;
+        }
+
+        /* Info chips row */
+        .chips {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f3f4;
+            border-radius: 100px;
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            color: #3c4043;
+            font-weight: 500;
+        }
+        .chip-icon { font-size: 1rem; }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn-primary {
+            display: block;
+            padding: 13px 20px;
+            background: #EA4335;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+            box-shadow: 0 2px 6px rgba(234,67,53,0.35);
+        }
+        .btn-primary:hover {
+            background: #d93025;
+            box-shadow: 0 4px 12px rgba(234,67,53,0.45);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            display: block;
+            padding: 12px 20px;
+            background: transparent;
+            color: #5f6368;
+            border: 1.5px solid #dadce0;
+            border-radius: 8px;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.15s;
+        }
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #9aa0a6;
+            transform: translateY(-1px);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #80868b;
+        }
+        .footer a { color: #80868b; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 520px) {
+            .success-card { padding: 40px 24px; }
+            .success-title { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="topbar-brand">Naren-CKS</div>
+        <div class="topbar-links">
+            <a href="/AdminLogin">Admin Sign In</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="success-card">
+
+            <div class="check-wrap">
+                <span class="check-icon">🛡️</span>
+            </div>
+
+            <div class="success-label">Admin Registration Complete</div>
+            <h1 class="success-title">Admin account created!</h1>
+            <p class="success-sub">
+                Welcome to <strong>Naren-CKS Admin Panel</strong>! Your administrator account has been
+                successfully registered. You can now sign in to manage exams and students.
+            </p>
+
+            <div class="admin-badge">
+                🔑 &nbsp;Full Admin Privileges Granted
+            </div>
+
+            <div class="chips">
+                <div class="chip"><span class="chip-icon">📊</span> Dashboard Access</div>
+                <div class="chip"><span class="chip-icon">📝</span> Manage Exams</div>
+                <div class="chip"><span class="chip-icon">👥</span> Manage Students</div>
+            </div>
+
+            <div class="btn-group">
+                <a href="/AdminLogin" class="btn-primary">Sign In to Admin Panel →</a>
+                <a href="/" class="btn-secondary">Back to Home</a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="/">Naren-CKS</a> · Online Exam Portal · Admin Section
+    </div>
+
+</body>
+</html>
